@@ -28,8 +28,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.xnews.NewsItem
+import com.example.xnews.models.NewsItem
 import com.example.xnews.R
+import com.example.xnews.models.Source
 import com.example.xnews.ui.theme.XNewsTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -55,7 +56,7 @@ fun NewsItem(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             AsyncImage(
-                model = newsItem.imageUrl,
+                model = newsItem.urlToImage,
                 contentDescription = "Photo news",
                 modifier = Modifier
                     .fillMaxWidth()
@@ -64,12 +65,12 @@ fun NewsItem(
                 contentScale = ContentScale.Crop,
             )
             Text(
-                newsItem.title,
+                newsItem.title?: "",
                 fontSize = 22.sp,
 
             )
             Text(
-                text = newsItem.description,
+                text = newsItem.description?: "",
                 maxLines = 3,
                 fontSize = 18.sp
             )
@@ -92,25 +93,5 @@ fun NewsItem(
             }
 
         }
-    }
-}
-
-
-@OptIn(ExperimentalTime::class)
-@Preview
-@Composable
-fun NewsItemPreview() {
-    XNewsTheme {
-        NewsItem(
-            newsItem = NewsItem(
-                id = "1",
-                title = "Example 1",
-                description = "NEWS EXAMPLE",
-                publishedBy = "News source",
-                publishedAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
-                imageUrl = "",
-            ),
-            onReadClicked = {}
-        )
     }
 }
