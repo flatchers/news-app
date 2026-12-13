@@ -63,10 +63,10 @@ fun NewsBottomNavigation(navController: NavController) {
     NavigationBar() {
         destinationList.forEachIndexed { index, destinations ->
             NavigationBarItem(
-                label = { Text(text = destinations.title) },
+                label = { Text(text = destinations.title?: "") },
                 icon = { Icon(
                     imageVector = destinations.icon,
-                    contentDescription = destinations.title
+                    contentDescription = destinations.title?: ""
                 ) },
                 selected = index == selectedIndex.value,
                 onClick = {
