@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,7 +36,8 @@ import com.example.xnews.ui.component.StyledButton
 
 @Composable
 fun HomeScreen(
-    viewModel: NewsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: NewsViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+
 ) {
     var searchText by remember { mutableStateOf("") }
 
@@ -57,8 +59,11 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
 
     ) {
-        Row {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
             OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(0.6f),
                 value = searchText,
                 onValueChange = { searchText = it },
                 leadingIcon = {
@@ -71,7 +76,8 @@ fun HomeScreen(
                 placeholder = {
                     Text(
                         text = stringResource(R.string.search),
-                        fontSize = 18.sp
+                        fontSize = 18.sp,
+                        maxLines = 1
                     )
                 }
             )
@@ -82,10 +88,38 @@ fun HomeScreen(
                     } else {
                         viewModel.searchNews(searchText)
                     }
+                },
+            ) {
+                Text(
+                    text = stringResource(R.string.search),
+                    maxLines = 1
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            StyledButton(
+
+                onClick = {
+                    viewModel.previousPage()
+                },
+                modifier = Modifier.padding(end = 16.dp)
+
+            ) {
+                Text("Previous")
+            }
+            StyledButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    viewModel.nextPage()
                 }
             ) {
-                Text("Search")
+                Text("Next")
             }
+
         }
         Spacer(modifier = Modifier.height(10.dp))
         LazyColumn {
@@ -97,15 +131,8 @@ fun HomeScreen(
                         viewModel.openUrl(context, it)
                     }
                 )
+
             }
         }
-
-        StyledButton(
-            onClick = {
-
-            }
-        ) {
-            Text("Next")
         }
     }
-}

@@ -14,6 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import androidx.core.net.toUri
 import com.example.xnews.models.NewsItem
+import com.example.xnews.util.Constants.Companion.QUERY_PARE_SIZE
 
 class RetrofitInstance {
     companion object{
@@ -39,10 +40,29 @@ class RetrofitInstance {
 
 class NewsViewModel : ViewModel() {
     val headlines = MutableLiveData<NewsResponse>()
+    var pageNumber = 1
 
     fun loadNews() {
         viewModelScope.launch {
-            val response = RetrofitInstance.api.getNews("us")
+            val response = RetrofitInstance.api.getNews(
+                countryCode = "us",
+                pageSize = QUERY_PARE_SIZE,
+                pageNumber = pageNumber)
+
+            if (response.isSuccessful) {
+                headlines.postValue(response.body())
+            }
+        }
+    }
+
+    fun getCategoryNews(category: String) {
+        viewModelScope.launch {
+
+            val response =
+                RetrofitInstance.api.getNewsByCategory(
+                    category = category,
+                    pageNumber = pageNumber
+                )
 
             if (response.isSuccessful) {
                 headlines.postValue(response.body())
@@ -53,7 +73,10 @@ class NewsViewModel : ViewModel() {
     fun searchNews(query: String) {
         viewModelScope.launch {
 
-            val response = RetrofitInstance.api.searchForNews(query, 1)
+            val response = RetrofitInstance.api.searchForNews(
+                query,
+                QUERY_PARE_SIZE,
+                1)
 
             if (response.isSuccessful) {
                 headlines.postValue(response.body())
@@ -69,5 +92,13 @@ class NewsViewModel : ViewModel() {
         context.startActivity(intent)
     }
 
+    fun nextPage() {
+        pageNumber++
+        loadNews()
+    }
 
+    fun previousPage() {
+        pageNumber--
+        loadNews()
+    }
 }
